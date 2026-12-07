@@ -21,6 +21,16 @@ end
 # Suggest archive name from first file (strip extension)
 set default_name (string replace -r '\.[^.]+$' '' $names[1])
 
+echo "Files to archive ("(count $names)"): $names"
+read --prompt-str "Create zip archive? [y/N]: " confirm
+switch (string lower -- "$confirm")
+    case y yes
+        # proceed
+    case '*'
+        echo "Cancelled."
+        exit 0
+end
+
 read --prompt-str "Archive name [$default_name]: " name
 test -n "$name"; or set name $default_name
 set name (string replace -r '\.zip$' '' $name)

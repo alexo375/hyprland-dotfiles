@@ -37,5 +37,17 @@ desc = "Drag and drop"
 # Compress selected files to a zip archive.
 [[mgr.prepend_keymap]]
 on  = ["z"]
-run = 'shell --block -- fish $HOME/.config/yazi/scripts/zip_files.fish "$@"'
+run = 'shell --block -- fish "$HOME/.config/yazi/scripts/zip_files.fish" %s'
 desc = "Compress to zip archive"
+
+# Unbind default Shift+Z (plugin zoxide) since zoxide is not installed.
+[[mgr.prepend_keymap]]
+on  = ["Z"]
+run = "noop"
+desc = "Disabled (zoxide not installed)"
+
+# Relative motions with trigger key (preserves 1-9 tab switching and default linemode m...)
+[[mgr.prepend_keymap]]
+on   = ["M"]
+run  = "plugin relative-motions"
+desc = "Trigger relative motion"

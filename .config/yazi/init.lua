@@ -23,3 +23,7 @@ Status:children_add(function()
 end, 500, Status.RIGHT)
 
 require("git"):setup()
+require("relative-motions"):setup({
+	show_numbers = "relative_absolute",
+	show_motion = true,
+})
