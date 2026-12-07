@@ -35,4 +35,3 @@ ln -sfn "$selected" ~/.config/RofiScripts/WallpaperChanger/Wall
 echo "$selected" > "$LAST_WALLPAPER"
 ~/.config/hypr/scripts/sync-kbd-rgb.sh || true
 
-swaync-client -rs

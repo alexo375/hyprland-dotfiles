@@ -1,4 +1,5 @@
 @import "../colors/colors.css";
+@import "/home/alex/.config/colors/waybarradius.css";
 
 * {
     font-family: JetBrainsMono Nerd Font Propo;
@@ -10,11 +11,10 @@
     text-shadow: none;
 }
 window#waybar {
-    background: @background;
+    background: alpha(@background, 0.999);
     background-image: none;
     box-shadow: none;
     border: 0 solid @border;
-    border-radius: 1.4rem;
 }
 #custom-System {
     background-color: @surface_container;
@@ -321,5 +321,3 @@ tooltip label {
     margin: 0.25rem 0.18rem;
     margin-right: 0.28rem;
 }
-
-@import "../colors/waybarradius.css";

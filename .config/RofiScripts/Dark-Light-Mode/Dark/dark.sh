@@ -63,4 +63,3 @@ if [ -f "$HOME/.gemini/antigravity-cli/settings.json" ]; then
 	sed -i 's/"colorScheme": *"light"/"colorScheme": "dark"/' "$HOME/.gemini/antigravity-cli/settings.json"
 fi
 
-ln -sfn ~/.config/RofiScripts/Dark-Light-Mode/Light/light.sh ~/.config/swaync/scripts/changetheme.sh

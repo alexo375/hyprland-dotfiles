@@ -26,4 +26,3 @@ ln -sfn "$DIR/$selected" ~/.config/RofiScripts/Walls/Wall
 ln -sfn "$DIR/$selected" ~/.config/RofiScripts/WallpaperChanger/Wall
 ~/.config/hypr/scripts/sync-kbd-rgb.sh || true
 
-swaync-client -rs
