@@ -17,7 +17,7 @@ stop_daemons() {
     pkill -x cliphist 2>/dev/null || true
     pkill -f 'bluetooth_events.py' 2>/dev/null || true
     pkill -f 'media_listener.py' 2>/dev/null || true
-    pkill -f 'swaync' 2>/dev/null || true
+    pkill -f 'notify_daemon.py' 2>/dev/null || true
     pkill -f 'awww-daemon' 2>/dev/null || true
     pkill -f 'quickshell.*overview' 2>/dev/null || true
     pkill -f 'qs -p.*/overview' 2>/dev/null || true
@@ -26,6 +26,7 @@ stop_daemons() {
     pkill -f 'waybar' 2>/dev/null || true
     pkill -f 'wl-clip-persist' 2>/dev/null || true
     pkill -f 'polkit-gnome-authentication-agent-1' 2>/dev/null || true
+    pkill -x hypridle 2>/dev/null || true
     sleep 0.4
 }
 
@@ -49,9 +50,9 @@ start_daemons() {
         systemd-run --user --unit=wl-clip-persist wl-clip-persist --clipboard regular >/dev/null 2>&1 || nohup wl-clip-persist --clipboard regular >/dev/null 2>&1 &
     fi
 
-    # 4. Notification Center (SwayNC)
-    if ! pgrep -f 'swaync' >/dev/null 2>&1; then
-        nohup swaync >/dev/null 2>&1 &
+    # 4. Waybar Notification Island Daemon
+    if ! pgrep -f 'notify_daemon.py' >/dev/null 2>&1; then
+        nohup python3 "$HOME_DIR/.config/waybar/scripts/notify_daemon.py" >/dev/null 2>&1 &
     fi
 
     # 5. Status bar (Waybar via start script)
@@ -80,6 +81,11 @@ start_daemons() {
     # 8. Polkit Agent
     systemctl --user start hyprpolkitagent 2>/dev/null || true
 
+    # 9. Idle Daemon (hypridle)
+    if ! pgrep -x hypridle >/dev/null 2>&1; then
+        nohup hypridle >/dev/null 2>&1 &
+    fi
+
     disown -a 2>/dev/null || true
 }
 
@@ -97,7 +103,7 @@ case "$ACTION" in
         ;;
     status)
         echo "=== Session Daemons Status ==="
-        for proc in "quickshell" "awww-daemon" "wl-clip-persist" "swaync" "waybar" "bluetooth_events.py" "media_listener.py" "wl-paste" "hyprpolkitagent"; do
+        for proc in "quickshell" "awww-daemon" "wl-clip-persist" "notify_daemon.py" "waybar" "bluetooth_events.py" "media_listener.py" "wl-paste" "hyprpolkitagent" "hypridle"; do
             if pgrep -f "$proc" >/dev/null 2>&1; then
                 echo " [OK] $proc is running"
             else

@@ -14,11 +14,7 @@ SHM_ACTIVE_FILE = "/dev/shm/waybar_notification_active"
 NOTIFY_DURATION_SECONDS = 6.0
 
 def is_dnd_active():
-    try:
-        res = subprocess.run(["swaync-client", "-D"], capture_output=True, text=True, timeout=0.2)
-        return res.stdout.strip() == "true"
-    except Exception:
-        return False
+    return False
 
 wake_event = threading.Event()
 active_notification = None
