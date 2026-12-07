@@ -1,0 +1,91 @@
+mixed-port: 10808
+allow-lan: false
+mode: rule
+log-level: warning
+
+external-controller: 127.0.0.1:9090
+
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  nameserver:
+    - 1.1.1.1
+    - 8.8.8.8
+
+tun:
+  enable: true
+  stack: gvisor
+  auto-route: true
+  auto-detect-interface: true
+
+proxy-groups:
+  - name: MAIN
+    type: url-test
+    include-all-providers: true
+    exlude-filter: "(?i)ai|gemini|gpt"
+
+
+  - name: AI
+    type: select
+    include-all-providers: true
+    filter: "(?i)ai|gemini|gpt"
+
+  - name: RU_BLOCKED
+    type: select
+    proxies:
+      - MAIN
+      - DIRECT
+
+  - name: RU
+    type: select
+    proxies:
+      - DIRECT
+      - MAIN
+
+  - name: OTHER
+    type: select
+    proxies:
+      - MAIN
+      - DIRECT
+
+rule-providers:
+  blocked:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/itdoginfo/allow-domains/main/Russia/inside-clashx.lst"
+    path: ./rules/blocked.lst
+    interval: 86400
+
+  unblock_net:
+    type: http
+    behavior: domain
+    format: text
+    url: "https://raw.githubusercontent.com/shvchk/unblock-net/main/lists/ru-blocked.list"
+    path: ./rules/unblock-net.lst
+    interval: 86400
+
+rules:
+  # 1. Google AI и Antigravity -> AI
+  - PROCESS-NAME-WILDCARD,*antigravity*,AI
+  - PROCESS-NAME-WILDCARD,*language_server*,AI
+  - PROCESS-NAME,agy,AI
+  - DOMAIN-SUFFIX,antigravity.google,AI
+  - GEOSITE,google-gemini,AI
+  - DOMAIN-SUFFIX,aistudio.google.com,AI
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI
+  - DOMAIN-SUFFIX,gemini.google.com,AI
+  - DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,AI
+  - DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com,AI
+
+  # 2. Заблокированные сервисы (комьюнити-списки) -> RU_BLOCKED
+  - GEOSITE,telegram,RU_BLOCKED
+  - RULE-SET,blocked,RU_BLOCKED
+  - RULE-SET,unblock_net,RU_BLOCKED
+
+  # 3. РФ-трафик -> RU
+  - GEOSITE,category-ru,RU
+  - GEOIP,RU,RU
+
+  # 4. Всё остальное -> OTHER (переключается в UI между MAIN и DIRECT)
+  - MATCH,OTHER

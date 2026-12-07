@@ -44,3 +44,8 @@ __pycache__/
 *.pyc
 
 
+
+# Локальные секреты и кэш mihomo
+.config/mihomo/providers.yaml
+.config/mihomo/providers/
+.config/mihomo/rules/

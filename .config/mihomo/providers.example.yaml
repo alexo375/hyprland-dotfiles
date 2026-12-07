@@ -1,0 +1,28 @@
+proxy-providers:
+  sub_main:
+    type: http
+    url: "https://example.com/your-subscription-url"
+    interval: 3600
+    path: ./providers/sub_main.yaml
+    exclude-filter: "(?i)ai|gemini|gpt|игров"
+    header:
+      User-Agent:
+        - "clash-verge/v2.0.0"
+    health-check:
+      enable: true
+      interval: 600
+      url: http://www.gstatic.com/generate_204
+
+  sub_ai:
+    type: http
+    url: "https://example.com/your-subscription-url"
+    interval: 3600
+    path: ./providers/sub_ai.yaml
+    filter: "(?i)ai|gemini|gpt"
+    header:
+      User-Agent:
+        - "clash-verge/v2.0.0"
+    health-check:
+      enable: true
+      interval: 600
+      url: http://www.gstatic.com/generate_204
