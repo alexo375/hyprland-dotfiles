@@ -1,7 +1,7 @@
 mixed-port: 10808
 allow-lan: false
 mode: rule
-log-level: warning
+log-level: debug
 
 external-controller: 127.0.0.1:9090
 
@@ -22,13 +22,13 @@ proxy-groups:
   - name: MAIN
     type: url-test
     include-all-providers: true
-    exlude-filter: "(?i)ai|gemini|gpt"
+    exclude-filter: "(?i)ai|игров|torrent"
 
 
   - name: AI
-    type: select
+    type: url-test
     include-all-providers: true
-    filter: "(?i)ai|gemini|gpt"
+    filter: "(?i)ai"
 
   - name: RU_BLOCKED
     type: select
@@ -79,7 +79,9 @@ rules:
   - DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com,AI
 
   # 2. Заблокированные сервисы (комьюнити-списки) -> RU_BLOCKED
+  - PROCESS-NAME-WILDCARD,*telegram*,RU_BLOCKED
   - GEOSITE,telegram,RU_BLOCKED
+  - GEOIP,telegram,RU_BLOCKED,no-resolve
   - RULE-SET,blocked,RU_BLOCKED
   - RULE-SET,unblock_net,RU_BLOCKED
 

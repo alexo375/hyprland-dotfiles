@@ -37,27 +37,6 @@
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
-          "justray",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793576659,
-        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
-    "flake-parts_2": {
-      "inputs": {
-        "nixpkgs-lib": [
           "nixpkgs-llm-agents",
           "nixpkgs"
         ]
@@ -73,26 +52,6 @@
       "original": {
         "owner": "hercules-ci",
         "repo": "flake-parts",
-        "type": "github"
-      }
-    },
-    "happ-nix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-vpn"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795893588,
-        "narHash": "sha256-o3fJ+J0gmovSeQAm8XbA3C5ESzDlvHV4NLxQiSBbesA=",
-        "owner": "d4hl",
-        "repo": "happ-nix",
-        "rev": "b77dd1c7f9305c790dfc4f21445931ad505e3d95",
-        "type": "github"
-      },
-      "original": {
-        "owner": "d4hl",
-        "repo": "happ-nix",
         "type": "github"
       }
     },
@@ -114,27 +73,6 @@
         "owner": "nix-community",
         "ref": "master",
         "repo": "home-manager",
-        "type": "github"
-      }
-    },
-    "justray": {
-      "inputs": {
-        "flake-parts": "flake-parts",
-        "nixpkgs": [
-          "nixpkgs-vpn"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796458443,
-        "narHash": "sha256-DBR3oyp7sTyCflpmFs37s2bBTeDicMWhgJxik3dhIlQ=",
-        "owner": "luynrs",
-        "repo": "justray",
-        "rev": "b4799656d666093de04af8fd0390624e6ff57f18",
-        "type": "github"
-      },
-      "original": {
-        "owner": "luynrs",
-        "repo": "justray",
         "type": "github"
       }
     },
@@ -220,7 +158,7 @@
     "nixpkgs-llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
-        "flake-parts": "flake-parts_2",
+        "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs_3",
         "systems": "systems",
         "treefmt-nix": "treefmt-nix"
@@ -337,9 +275,7 @@
     },
     "root": {
       "inputs": {
-        "happ-nix": "happ-nix",
         "home-manager": "home-manager",
-        "justray": "justray",
         "nix-flatpak": "nix-flatpak",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",

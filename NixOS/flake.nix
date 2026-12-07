@@ -38,14 +38,6 @@
 
     # Декларативное управление пакетами Flatpak
     nix-flatpak.url = "github:gmodena/nix-flatpak";
-
-    # Happ прокси-клиент
-    happ-nix.url = "github:d4hl/happ-nix";
-    happ-nix.inputs.nixpkgs.follows = "nixpkgs-vpn";
-
-    # Justray прокси-клиент
-    justray.url = "github:luynrs/justray";
-    justray.inputs.nixpkgs.follows = "nixpkgs-vpn";
   };
 
   outputs =
@@ -115,7 +107,6 @@
           ./modules/flatpak.nix
 
           # Happ прокси-клиент
-          inputs.happ-nix.nixosModules.default
 
           # Пользовательская конфигурация Home Manager
           home-manager.nixosModules.home-manager

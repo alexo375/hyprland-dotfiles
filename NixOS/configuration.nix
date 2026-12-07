@@ -106,34 +106,34 @@ in
   services.resolved.enable = true;
   services.netbird.enable = true;
 
-  # Прокси-клиент Happ с TUN модом
-  programs.happ = {
+  # Ядро mihomo — провайдеры подписок подклеиваются из локального providers.yaml
+  services.mihomo = {
     enable = true;
-    tunMode.enable = true;
+    tunMode = true;
+    webui = pkgs.metacubexd;
+    configFile = "/run/mihomo/config.yaml";
   };
 
-  # Фоновый сервис AmneziaVPN
-  systemd.services.amnezia-vpn = {
-    description = "Фоновый сервис AmneziaVPN";
-    after = [ "network.target" "network-online.target" ];
-    wants = [ "network-online.target" ];
-    wantedBy = [ "multi-user.target" ];
+  systemd.services.mihomo.serviceConfig = {
+    RuntimeDirectory = "mihomo";
 
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${pkgs-vpn.amnezia-vpn}/bin/AmneziaVPN-service";
-      Restart = "always";
-      RestartSec = 5;
-      User = "root";
-      Group = "root";
-    };
-  };
+    # Отключаем LoadCredential, который ломает запуск
+    LoadCredential = lib.mkForce [ ];
 
-  # Клиент Throne VPN с поддержкой TUN-режима
-  programs.throne = {
-    enable = true;
-    package = pkgs-vpn.throne;
-    tunMode.enable = true;
+    # Явно указываем Mihomo читать сгенерированный файл
+    ExecStart = lib.mkForce "${pkgs.mihomo}/bin/mihomo -d /var/lib/private/mihomo -f /run/mihomo/config.yaml";
+
+    # Cкрипт, который создает конфиг, оставляем без изменений
+    ExecStartPre = [ 
+      "+${pkgs.writeShellScript "mihomo-render-config" ''
+        cat \
+          /home/alex/hyprland-dotfiles/.config/mihomo/config.yaml \
+          /home/alex/hyprland-dotfiles/.config/mihomo/providers.yaml \
+          > /run/mihomo/config.yaml
+
+        chmod 644 /run/mihomo/config.yaml
+      ''}" 
+    ];
   };
 
   # Разрешение Throne изменять маршруты DNS через systemd-resolved без постоянных парольных окон Polkit
@@ -349,8 +349,6 @@ in
   environment.systemPackages =
     # Пакеты VPN
     (with pkgs-vpn; [
-      amnezia-vpn
-      amneziawg-tools
     ])
     # Инструменты ИИ и агенты
     ++ (with pkgs-agents; [

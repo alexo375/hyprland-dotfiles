@@ -16,10 +16,7 @@ let
 in
 {
   imports = [
-    inputs.justray.homeManagerModules.default
   ];
-
-  services.justray.enable = true;
 
   home.stateVersion = "26.05";
   home.username = "alex";
