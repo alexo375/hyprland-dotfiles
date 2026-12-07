@@ -1,4 +1,4 @@
-{ config, pkgs, pkgs-unstable, pkgs-cli, hyprland, inputs, ... }:
+{ config, pkgs, pkgs-unstable, pkgs-cli, inputs, ... }:
 
 let
   # Пропатченный обзорщик окон Quickshell Overview
@@ -10,13 +10,16 @@ let
       'function applyAlpha(color, alpha) { if (!color) return "transparent";'
     substituteInPlace "$out/modules/overview/OverviewWindow.qml" \
       --replace-fail \
-      'property var iconPath: Quickshell.iconPath(iconName, "image-missing")' \
+      'property var iconPath: iconName.length > 0 ? Quickshell.iconPath(iconName, "image-missing") : ""' \
       'property var iconPath: entry?.icon ? Quickshell.iconPath(iconName) : ""'
   '';
 in
 {
   imports = [
+    inputs.justray.homeManagerModules.default
   ];
+
+  services.justray.enable = true;
 
   home.stateVersion = "26.05";
   home.username = "alex";
@@ -339,6 +342,7 @@ in
     pkgs-cli.eza
     pkgs-cli.yazi
     neovim
+    nodejs
     ripgrep
     fd
     tree-sitter
@@ -369,7 +373,6 @@ in
     pavucontrol
     quickshell
     waybar
-    swaynotificationcenter
     zenity
     rofimoji
 
@@ -392,6 +395,8 @@ in
     # Python окружение
     (python3.withPackages (ps: with ps; [
       pyqt6
+      dbus-python
+      pygobject3
       pip
       virtualenv
     ]))

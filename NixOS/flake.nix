@@ -8,6 +8,9 @@
     # Нестабильный канал для свежих версий приложений
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Стабильный канал для пакетов, сломанных в unstable
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+
     # Канал для инструментов VPN
     nixpkgs-vpn.url = "github:nixos/nixpkgs/nixos-unstable";
 
@@ -27,14 +30,6 @@
     home-manager.url = "github:nix-community/home-manager/master";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Генератор цветовых палитр Material You из обоев
-    matugen = {
-      url = "github:InioX/Matugen?ref=refs/tags/v3.1.0";
-    };
-
-    # Оконный менеджер Hyprland последней версии
-    hyprland.url = "github:hyprwm/Hyprland";
-
     # Обзорщик рабочих столов Quickshell Overview
     quickshell-overview = {
       url = "github:Shanu-Kumawat/quickshell-overview";
@@ -43,6 +38,14 @@
 
     # Декларативное управление пакетами Flatpak
     nix-flatpak.url = "github:gmodena/nix-flatpak";
+
+    # Happ прокси-клиент
+    happ-nix.url = "github:d4hl/happ-nix";
+    happ-nix.inputs.nixpkgs.follows = "nixpkgs-vpn";
+
+    # Justray прокси-клиент
+    justray.url = "github:luynrs/justray";
+    justray.inputs.nixpkgs.follows = "nixpkgs-vpn";
   };
 
   outputs =
@@ -50,17 +53,21 @@
       nixpkgs,
       home-manager,
       nixpkgs-unstable,
+      nixpkgs-stable,
       nixpkgs-vpn,
       nixpkgs-agents,
       nixpkgs-llm-agents,
       nixpkgs-cli,
       nixos-hardware,
-      hyprland,
       ...
     }:
     let
       system = "x86_64-linux";
       unstablePkgs = import nixpkgs-unstable {
+        inherit system;
+        config.allowUnfree = true;
+      };
+      stablePkgs = import nixpkgs-stable {
         inherit system;
         config.allowUnfree = true;
       };
@@ -85,8 +92,9 @@
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {
-          inherit inputs system hyprland;
+          inherit inputs system;
           pkgs-unstable = unstablePkgs;
+          pkgs-stable = stablePkgs;
           pkgs-vpn = vpnPkgs;
           pkgs-agents = agentPkgs;
           pkgs-cli = cliPkgs;
@@ -106,13 +114,17 @@
           inputs.nix-flatpak.nixosModules.nix-flatpak
           ./modules/flatpak.nix
 
+          # Happ прокси-клиент
+          inputs.happ-nix.nixosModules.default
+
           # Пользовательская конфигурация Home Manager
           home-manager.nixosModules.home-manager
           {
             networking.hostName = "nixos";
             home-manager.extraSpecialArgs = {
-              inherit inputs hyprland;
+              inherit inputs;
               pkgs-unstable = unstablePkgs;
+          pkgs-stable = stablePkgs;
               pkgs-vpn = vpnPkgs;
               pkgs-agents = agentPkgs;
               pkgs-cli = cliPkgs;

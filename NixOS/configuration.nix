@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, pkgs-unstable, pkgs-vpn, pkgs-agents, pkgs-cli, lib, ... }:
+{ config, pkgs, inputs, pkgs-unstable, pkgs-stable, pkgs-vpn, pkgs-agents, pkgs-cli, lib, ... }:
 
 let
   desktopUser = builtins.head (builtins.attrNames config.home-manager.users);
@@ -89,7 +89,6 @@ in
     "udev.log_priority=0"
   ];
   boot.consoleLogLevel = 0;
-  boot.initrd.verbose = false;
 
   # =========================================================================
   # 2. Сеть, файрвол и VPN
@@ -106,6 +105,12 @@ in
 
   services.resolved.enable = true;
   services.netbird.enable = true;
+
+  # Прокси-клиент Happ с TUN модом
+  programs.happ = {
+    enable = true;
+    tunMode.enable = true;
+  };
 
   # Фоновый сервис AmneziaVPN
   systemd.services.amnezia-vpn = {
@@ -124,12 +129,11 @@ in
     };
   };
 
-  # Права сетевого администратора для клиента Throne VPN
-  security.wrappers.Throne = {
-    source = "${pkgs-vpn.throne}/bin/Throne";
-    owner = "root";
-    group = "root";
-    capabilities = "cap_net_admin,cap_net_bind_service+ep";
+  # Клиент Throne VPN с поддержкой TUN-режима
+  programs.throne = {
+    enable = true;
+    package = pkgs-vpn.throne;
+    tunMode.enable = true;
   };
 
   # Разрешение Throne изменять маршруты DNS через systemd-resolved без постоянных парольных окон Polkit
@@ -223,7 +227,6 @@ in
   # Оконный менеджер Hyprland с интеграцией UWSM
   programs.hyprland = {
     enable = true;
-    package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
     withUWSM = true;
   };
 
@@ -348,7 +351,6 @@ in
     (with pkgs-vpn; [
       amnezia-vpn
       amneziawg-tools
-      throne
     ])
     # Инструменты ИИ и агенты
     ++ (with pkgs-agents; [
@@ -378,7 +380,7 @@ in
     # Основные утилиты и окружение
     ++ (with pkgs; [
       # Утилиты темы и интерфейса
-      inputs.matugen.packages.${config.nixpkgs.hostPlatform.system}.default
+      matugen
       alsa-plugins
       font-awesome
       libnotify
@@ -444,7 +446,7 @@ in
       yt-dlp
 
       # GUI-приложения и графика
-      aseprite
+      # pkgs-stable.aseprite
       discord
       docker
       docker-compose
@@ -529,6 +531,14 @@ in
   # Оптимизация хранилища (дедупликация жестких ссылок)
   nix.settings.auto-optimise-store = true;
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.substituters = [
+    "https://cache.nixos.org"
+    "https://cache.numtide.com"
+  ];
+  nix.settings.trusted-public-keys = [
+    "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+    "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+  ];
 
   system.stateVersion = "26.05";
 }

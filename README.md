@@ -82,5 +82,4 @@ For example, I use NVIDIA drivers, which you may not need. Keep that in mind!
 - Bibata-Modern-Ice --> cursor
 
 **Notification center**
-- swaync
 - libnotify (necessary on NixOS)

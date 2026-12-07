@@ -19,7 +19,6 @@ result-*
 .config/RofiScripts/WallpaperChanger/wall.sh
 .config/RofiScripts/WallpaperChanger/wallrandom.sh
 .config/RofiScripts/WallpaperChanger/Last_Wallpaper.txt
-.config/swaync/scripts/changetheme.sh
 .config/colors/colors.css
 .config/colors/colors.rasi
 .config/colors/hyprcolors.conf
