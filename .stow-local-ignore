@@ -13,3 +13,5 @@ flake.lock
 NixOS
 .gitignore
 .codex
+
+^/result(-[0-9]+)?$
