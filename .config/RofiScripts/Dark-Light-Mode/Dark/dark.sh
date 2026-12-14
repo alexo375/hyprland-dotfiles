@@ -46,7 +46,7 @@ printf "%s\n" "@import 'colors.css';" > "$GTK4_DIR/gtk-dark.css"
 
 ln -sfn ~/.config/RofiScripts/Walls/wall.sh ~/.config/RofiScripts/WallpaperChanger/wall.sh
 ln -sfn ~/.config/RofiScripts/Walls/wallrandom.sh ~/.config/RofiScripts/WallpaperChanger/wallrandom.sh
-matugen image ~/.config/RofiScripts/Walls/Wall -m dark -t scheme-fidelity --fallback-color grey
+matugen image ~/.config/RofiScripts/Walls/Wall -m dark -t scheme-fidelity --fallback-color grey --source-color-index 0
 if [ -f "$HOME/.config/kitty/themes/Matugen.conf" ]; then
 	cp "$HOME/.config/kitty/themes/Matugen.conf" "$HOME/.config/kitty/current-theme.conf"
 fi

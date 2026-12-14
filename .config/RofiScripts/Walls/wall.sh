@@ -21,7 +21,7 @@ if [ "$rc" -eq 10 ]; then
 	exit 0
 fi
 [ -z "$selected" ] && exit 0
-matugen image "$DIR/$selected" -m dark -t scheme-fidelity --fallback-color grey
+matugen image "$DIR/$selected" -m dark -t scheme-fidelity --fallback-color grey --source-color-index 0
 ln -sfn "$DIR/$selected" ~/.config/RofiScripts/Walls/Wall
 ln -sfn "$DIR/$selected" ~/.config/RofiScripts/WallpaperChanger/Wall
 ~/.config/hypr/scripts/sync-kbd-rgb.sh || true

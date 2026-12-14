@@ -28,7 +28,7 @@ if [ "$count" -gt 1 ] && [ -n "$last" ]; then
     done
 fi
 
-matugen image "$selected" -m dark -t scheme-fidelity --fallback-color grey
+matugen image "$selected" -m dark -t scheme-fidelity --fallback-color grey --source-color-index 0
 
 ln -sfn "$selected" ~/.config/RofiScripts/Walls/Wall
 ln -sfn "$selected" ~/.config/RofiScripts/WallpaperChanger/Wall
