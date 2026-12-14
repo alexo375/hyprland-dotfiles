@@ -23,7 +23,10 @@ in
   imports = [
     ./hardware-configuration.nix
     ./modules/power.nix # Управление питанием, профили энергопотребления и сон
+    ./modules/matebook-audio.nix # GPIO и маршрутизация Conexant SN6140
   ];
+
+  hardware.huaweiMatebook14sAudio.enable = true;
 
   # =========================================================================
   # 1. Загрузчик и ядро Linux
