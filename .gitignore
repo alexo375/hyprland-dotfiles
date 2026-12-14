@@ -15,6 +15,9 @@ result-*
 .hm-config.rasi
 
 # Dynamic theme and wallpaper runtime state
+.config/RofiScripts/Walls/Wall
+.config/RofiScripts/Walls-light/Wall
+.config/nvim/lua/colors/matugen.lua
 .config/RofiScripts/WallpaperChanger/Wall
 .config/RofiScripts/WallpaperChanger/wall.sh
 .config/RofiScripts/WallpaperChanger/wallrandom.sh
