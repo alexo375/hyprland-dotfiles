@@ -355,8 +355,7 @@ in
       # antigravity-ide
       antigravity-cli
       codex
-      claude-code
-      cursor-cli
+      # claude-code
       opencode
       # qwen-code
 
@@ -377,6 +376,7 @@ in
     ]
     # Основные утилиты и окружение
     ++ (with pkgs; [
+      zed-editor
       # Утилиты темы и интерфейса
       matugen
       alsa-plugins
@@ -437,6 +437,7 @@ in
       unzip
       unrar
       vim
+      wakeonlan
       wget
       xclip
       xsel
@@ -455,6 +456,7 @@ in
       krita
       libsForQt5.qt5ct
       netbird-ui
+      keepassxc
       pinta
       postman
       qgis
