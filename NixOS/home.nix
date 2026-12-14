@@ -339,6 +339,8 @@ in
     pkgs-cli.eza
     pkgs-cli.yazi
     neovim
+    # Зависимость для LazyVim-плагина jupytext.nvim (.ipynb)
+    python3Packages.jupytext
     nodejs
     ripgrep
     fd
@@ -396,6 +398,10 @@ in
       pygobject3
       pip
       virtualenv
+      # Для LazyVim-плагина molten-nvim (.ipynb)
+      pynvim
+      jupyter-client
+      ipykernel
     ]))
   ];
 }

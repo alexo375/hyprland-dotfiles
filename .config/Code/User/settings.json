@@ -84,6 +84,10 @@
     "latex-workshop.latex.outDir": "%DIR%/out",
     "latex-workshop.latex.autoBuild.run": "never",
 
+    "notebook.output.scrolling": true,
+    "notebook.output.textLineLimit": 1000,
+
+
     
     // Автогенерированные настройки
     "cmake.configureOnOpen": true,
@@ -98,7 +102,6 @@
     ],
     "cmake.showConfigureWithDebuggerNotification": false,
     "cmake.options.statusBarVisibility": "icon",
-    "notebook.output.scrolling": true,
     "remote.autoForwardPortsSource": "hybrid",
     "window.autoDetectColorScheme": true,
     "[typescript]": {
