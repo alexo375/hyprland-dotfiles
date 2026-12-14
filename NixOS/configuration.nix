@@ -2,6 +2,9 @@
 
 let
   desktopUser = builtins.head (builtins.attrNames config.home-manager.users);
+  pulsemixerPatched = pkgs.pulsemixer.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./patches/pulsemixer-clean-ui.patch ];
+  });
 
   # Кастомная тема SDDM Astronaut с фоном black_hole
   sddmAstronautHyprlandKathTheme = pkgs.stdenvNoCC.mkDerivation {
@@ -391,7 +394,7 @@ in
       sddm-astronaut
       sddmAstronautHyprlandKathTheme
       bluetui
-      pulsemixer
+      pulsemixerPatched
       playerctl
 
       # Разработка и компиляция

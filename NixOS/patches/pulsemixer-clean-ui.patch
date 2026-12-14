@@ -1,0 +1,194 @@
+--- a/pulsemixer
++++ b/pulsemixer
+@@ -51,6 +51,8 @@
+ except Exception as e:
+     sys.exit(e)
+ 
++PA_INVALID_INDEX = 0xffffffff
++PA_PORT_AVAILABLE_NO = 1
+ PA_VOLUME_NORM = 65536
+ PA_CHANNELS_MAX = 32
+ PA_USEC_T = c_uint64
+@@ -996,6 +998,46 @@
+         else:
+             vol.values[side] += n
+         PULSE.set_volume(self.pa, vol)
++
++
++def visible_devices(devices, streams, default_name, hide_unavailable=False,
++                    hide_monitors=False):
++    """Filter only the interactive device list, never the Pulse API."""
++    used = {stream.owner for stream in streams}
++    return [
++        device for device in devices
++        if device.name == default_name or device.index in used
++        or not (
++            (hide_monitors and
++             getattr(device, 'monitor_of_sink', PA_INVALID_INDEX) != PA_INVALID_INDEX)
++            or (hide_unavailable and device.ports and
++                all(port.available == PA_PORT_AVAILABLE_NO for port in device.ports))
++        )
++    ]
++
++
++def profile_label(card, profile):
++    original = profile.description.decode()
++    if not CFG.ui.compact_profile_names or card.name != (
++            b'alsa_card.pci-0000_00_1f.3-platform-skl_hda_dsp_generic'):
++        return original
++
++    def compact(p):
++        description = p.description.decode()
++        if not p.name.lower().startswith(b'hifi'):
++            return description
++        speaker = bool(re.search(r'\bspeakers?\b', description, re.I))
++        headphones = bool(re.search(r'\bheadphones?\b', description, re.I))
++        if speaker == headphones:
++            return description
++        label = 'HiFi — ' + ('Speakers' if speaker else 'Headphones')
++        return label + (' / off' if not p.available else '')
++
++    label = compact(profile)
++    # Do not collapse distinct profiles into indistinguishable labels.
++    if sum(compact(p) == label for p in card.profiles) != 1:
++        return original
++    return label
+ 
+ 
+ class Screen():
+@@ -1382,14 +1424,16 @@
+ 
+     def fill_submenu_pa(self, target, off, hide):
+         self.submenu_data = []
+-        active = getattr(self.selected[0].pa, "active_" + target).description.decode()
+-        for i in getattr(self.selected[0].pa, target + "s"):
+-            description = i.description.decode()
+-            if active == description:
+-                self.submenu_data.append(' {}|{}'.format(description, self.green))
+-            else:
+-                if hide and i.available == off: continue
+-                self.submenu_data.append(' {}|{}'.format(description, curses.A_DIM if i.available == off else 0))
++        self.submenu_pa_names = []
++        pa = self.selected[0].pa
++        active = getattr(pa, "active_" + target).name
++        for i in getattr(pa, target + "s"):
++            description = profile_label(pa, i) if target == 'profile' else i.description.decode()
++            if active != i.name and hide and i.available == off:
++                continue
++            color = self.green if active == i.name else curses.A_DIM if i.available == off else 0
++            self.submenu_data.append(' {}|{}'.format(description, color))
++            self.submenu_pa_names.append(i.name)
+ 
+     def build(self, target, devices, streams):
+         tmp = []
+@@ -1442,14 +1486,44 @@
+                 tmp.append((None, -1, 0, 0))
+         return tmp
+ 
++    def build_filtered(self, target, devices, streams):
++        # The original build assumes stable row positions while updating.
++        # Rebuild on topology changes, retaining channel lock preferences.
++        expected = []
++        for device in devices:
++            for pa in [device] + [s for s in streams if s.owner == device.index]:
++                expected.extend((type(pa), pa.index, c) for c in range(pa.volume.channels))
++        current = [(type(row[0].pa), row[2], row[1]) for row in target]
++        if current == expected:
++            return self.build(target, devices, streams)
++        locks = {(type(row[0].pa), row[2]): row[0].locked for row in target}
++        target.clear()
++        result = self.build(target, devices, streams)
++        for bar, _, index, _ in result:
++            bar.locked = locks.get((type(bar.pa), index), True)
++        return result
++
+     def get_data(self):
++        self.server_info = PULSE.get_server_info()
+         if self.mode[0]:
+-            self.data = self.build(self.modes_data[0][0], PULSE.sink_list(), PULSE.sink_input_list())
++            devices, streams = PULSE.sink_list(), PULSE.sink_input_list()
++            if CFG.ui.hide_unavailable_devices:
++                devices = visible_devices(devices, streams, self.server_info.default_sink_name,
++                                          hide_unavailable=True)
++                self.data = self.build_filtered(self.modes_data[0][0], devices, streams)
++            else:
++                self.data = self.build(self.modes_data[0][0], devices, streams)
+             self.data = self.add_spacers(self.data)
+         elif self.mode[1]:
+             ids = (b'org.PulseAudio.pavucontrol', b'org.gnome.VolumeControl', b'org.kde.kmixd', b'pulsemixer')
+             source_output_list = [s for s in PULSE.source_output_list() if s.application_id not in ids]
+-            self.data = self.build(self.modes_data[1][0], PULSE.source_list(), source_output_list)
++            devices = PULSE.source_list()
++            if CFG.ui.hide_unavailable_devices or CFG.ui.hide_monitor_sources:
++                devices = visible_devices(devices, source_output_list, self.server_info.default_source_name,
++                                          CFG.ui.hide_unavailable_devices, CFG.ui.hide_monitor_sources)
++                self.data = self.build_filtered(self.modes_data[1][0], devices, source_output_list)
++            else:
++                self.data = self.build(self.modes_data[1][0], devices, source_output_list)
+             self.data = self.add_spacers(self.data)
+         elif self.mode[2]:
+             self.data = self.build(self.modes_data[2][0], PULSE.card_list(), [])
+@@ -1457,11 +1531,13 @@
+             self.data = self.build(self.modes_data[3][0], PULSE.sink_list(), [])
+         elif type(self.selected[0].pa) is PulseSourceOutputInfo:
+             self.data = self.build(self.modes_data[4][0], PULSE.source_list(), [])
+-        self.server_info = PULSE.get_server_info()
+         self.n_lines = len(self.data)
+         if not self.n_lines:
+-            self.focus_line_num = 0
++            self.focus_line_num = self.top_line_num = 0
+             self.data.append((Bar('no data'), Bar.NONE, 0))
++        elif self.top_line_num + self.focus_line_num >= self.n_lines:
++            self.top_line_num = max(0, self.n_lines - self.lines)
++            self.focus_line_num = self.n_lines - self.top_line_num - 1
+         if not self.data[self.top_line_num + self.focus_line_num][0]:
+             self.scroll(self.UP)
+ 
+@@ -1565,7 +1641,7 @@
+             else:
+                 line = '{:>{}}{:<3}|{}\n '.format('', 23 + off, bar.volume[bartype], focus_hl)
+             if type(bar.pa) is PulseCard:
+-                volbar = '\n{}|0'.format(bar.pa.active_profile.description.decode()[:len(vol)])
++                volbar = '\n{}|0'.format(profile_label(bar.pa, bar.pa.active_profile)[:len(vol)])
+                 brackets = [' ', ' ']
+             else:
+                 volbar = ''
+@@ -1687,14 +1763,13 @@
+                 return
+             else:
+                 index = self.selected[0].pa.index
+-                description = self.action.rsplit('|')[0].strip()
+-                get_name = lambda desc, l: next(filter(lambda x: x.description.decode() == desc, l)).name
++                name = self.submenu_pa_names[focus]
+                 if type(self.selected[0].pa) is PulseSinkInfo:
+-                    PULSE.set_sink_port(index, get_name(description, self.selected[0].pa.ports))
++                    PULSE.set_sink_port(index, name)
+                 elif type(self.selected[0].pa) is PulseSourceInfo:
+-                    PULSE.set_source_port(index, get_name(description, self.selected[0].pa.ports))
++                    PULSE.set_source_port(index, name)
+                 elif type(self.selected[0].pa) is PulseCard:
+-                    PULSE.set_card_profile(index, get_name(description, self.selected[0].pa.profiles))
++                    PULSE.set_card_profile(index, name)
+             self.change_mode_allowed = True
+             self.submenu_show = False
+             self.focus_line_num = self.modes_data[5][1]
+@@ -1759,6 +1834,9 @@
+         class UI:
+             hide_unavailable_profiles = False
+             hide_unavailable_ports = False
++            hide_unavailable_devices = False
++            hide_monitor_sources = False
++            compact_profile_names = False
+             color = 2
+             mouse = True
+ 
+@@ -1823,6 +1901,9 @@
+         [ui]
+         ; hide-unavailable-profiles = no
+         ; hide-unavailable-ports = no
++        ; hide-unavailable-devices = no
++        ; hide-monitor-sources = no
++        ; compact-profile-names = no
+         ; color = 2    ; same as --color, 0 no color, 1 color currently selected, 2 full-color
+         ; mouse = yes
+ 
