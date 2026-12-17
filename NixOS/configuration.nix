@@ -368,6 +368,7 @@ in
       # из llm-agents
       # kimi-code
       gemini-cli
+      # codex-auth
     ])
     # Нестабильные пакеты
     ++ (with pkgs-unstable; [
@@ -382,7 +383,16 @@ in
     ]
     # Основные утилиты и окружение
     ++ (with pkgs; [
+      git-lfs
+      gh
+      just
+
+      godot-mono
+      dotnet-sdk_8
+      blender
+
       zed-editor
+
       # Утилиты темы и интерфейса
       matugen
       alsa-plugins
