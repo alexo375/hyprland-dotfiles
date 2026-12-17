@@ -359,6 +359,7 @@ in
     hyprpicker
     hyprshot
     wf-recorder
+    pulseaudio
     tesseract
 
     # Управление Hyprland и рабочим столом
