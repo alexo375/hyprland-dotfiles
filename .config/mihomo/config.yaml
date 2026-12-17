@@ -8,27 +8,60 @@ external-controller: 127.0.0.1:9090
 dns:
   enable: true
   enhanced-mode: fake-ip
-  nameserver:
+  prefer-h3: false
+
+  default-nameserver:
     - 1.1.1.1
-    - 8.8.8.8
+
+  proxy-server-nameserver:
+    - https://1.1.1.1/dns-query
+
+  nameserver:
+    - "https://1.1.1.1/dns-query#MAIN"
+    - "https://1.0.0.1/dns-query#MAIN"
 
 tun:
   enable: true
   stack: gvisor
   auto-route: true
   auto-detect-interface: true
+  strict-route: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
 
 proxy-groups:
   - name: MAIN
-    type: url-test
+    type: fallback
     include-all-providers: true
     exclude-filter: "(?i)ai|игров|torrent"
-
+    empty-fallback: REJECT
 
   - name: AI
     type: url-test
     include-all-providers: true
     filter: "(?i)ai"
+    empty-fallback: REJECT
+
+  - name: GOOGLE
+    type: select
+    include-all-providers: true
+    filter: "(?i)ai|сша|us"
+    exclude-filter: "(?i)игров|torrent"
+    empty-fallback: REJECT
 
   - name: RU_BLOCKED
     type: select
@@ -66,28 +99,70 @@ rule-providers:
     interval: 86400
 
 rules:
+  # 0. Diagnostics
+  - DOMAIN,api.ipify.org,MAIN
+  - DOMAIN,api64.ipify.org,AI
+  - DOMAIN,policies.google.com,GOOGLE
+
   # 1. Google AI и Antigravity -> AI
   - PROCESS-NAME-WILDCARD,*antigravity*,AI
   - PROCESS-NAME-WILDCARD,*language_server*,AI
   - PROCESS-NAME,agy,AI
-  - DOMAIN-SUFFIX,antigravity.google,AI
+
   - GEOSITE,google-gemini,AI
+  - DOMAIN-SUFFIX,antigravity.google,AI
   - DOMAIN-SUFFIX,aistudio.google.com,AI
   - DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI
   - DOMAIN-SUFFIX,gemini.google.com,AI
   - DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,AI
   - DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com,AI
 
-  # 2. Заблокированные сервисы (комьюнити-списки) -> RU_BLOCKED
+  # 2. Gmail и авторизация Google -> GOOGLE
+  - DOMAIN-SUFFIX,gmail.com,GOOGLE
+  - DOMAIN-SUFFIX,googlemail.com,GOOGLE
+  - DOMAIN-SUFFIX,mail.google.com,GOOGLE
+  - DOMAIN-SUFFIX,inbox.google.com,GOOGLE
+  - DOMAIN-SUFFIX,accounts.google.com,GOOGLE
+  - DOMAIN-SUFFIX,oauth2.googleapis.com,GOOGLE
+  - DOMAIN-SUFFIX,gmail.googleapis.com,GOOGLE
+  - DOMAIN-SUFFIX,mail-attachment.googleusercontent.com,GOOGLE
+
+  # 3. Colab -> GOOGLE
+  - DOMAIN-SUFFIX,colab.research.google.com,GOOGLE
+  - DOMAIN-SUFFIX,colab.google,GOOGLE
+  - DOMAIN-SUFFIX,colab.google.com,GOOGLE
+  - DOMAIN-SUFFIX,colab.googleusercontent.com,GOOGLE
+  - DOMAIN-SUFFIX,colab.research.googleusercontent.com,GOOGLE
+
+  # 4. Остальные сервисы Google -> MAIN
+  - GEOSITE,google,MAIN
+  - GEOSITE,youtube,MAIN
+
+  # Дополнительная защита Google
+  - DOMAIN-SUFFIX,google.com,MAIN
+  - DOMAIN-SUFFIX,google.ru,MAIN
+  - DOMAIN-SUFFIX,googleapis.com,MAIN
+  - DOMAIN-SUFFIX,googleusercontent.com,MAIN
+  - DOMAIN-SUFFIX,gstatic.com,MAIN
+  - DOMAIN-SUFFIX,googlevideo.com,MAIN
+  - DOMAIN-SUFFIX,ggpht.com,MAIN
+  - DOMAIN-SUFFIX,youtube.com,MAIN
+  - DOMAIN-SUFFIX,youtu.be,MAIN
+  - DOMAIN-SUFFIX,ytimg.com,MAIN
+  - DOMAIN-SUFFIX,google,MAIN
+  - DOMAIN-SUFFIX,goog,MAIN
+  - GEOIP,google,MAIN
+
+  # 5. Заблокированные сервисы -> RU_BLOCKED
   - PROCESS-NAME-WILDCARD,*telegram*,RU_BLOCKED
   - GEOSITE,telegram,RU_BLOCKED
   - GEOIP,telegram,RU_BLOCKED,no-resolve
   - RULE-SET,blocked,RU_BLOCKED
   - RULE-SET,unblock_net,RU_BLOCKED
 
-  # 3. РФ-трафик -> RU
+  # 6. РФ-трафик -> RU
   - GEOSITE,category-ru,RU
   - GEOIP,RU,RU
 
-  # 4. Всё остальное -> OTHER (переключается в UI между MAIN и DIRECT)
+  # 7. Всё остальное -> OTHER
   - MATCH,OTHER
